@@ -8,9 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/pingcap/go-ycsb/pkg/generator"
-
 	"github.com/maypok86/otter/v2/benchmarks/client"
+	"github.com/pingcap/go-ycsb/pkg/generator"
 )
 
 const dataLength = 2 << 14
@@ -20,13 +19,11 @@ var (
 	datas  []data
 
 	clients = []client.Client[string, string]{
+		&client.StdMutex[string, string]{},
+		&client.StdRWMutex[string, string]{},
 		&client.Otter[string, string]{},
 		&client.Theine[string, string]{},
 		&client.Ristretto[string, string]{},
-		&client.Sturdyc[string]{},
-		&client.Ccache[string]{},
-		&client.Gcache[string, string]{},
-		&client.TTLCache[string, string]{},
 		&client.GolangLRU[string, string]{},
 	}
 )
@@ -44,11 +41,11 @@ func init() {
 }
 
 func newKey(k string) string {
-	return "0i02-3rj203rn230rjx0m238ex10eu1-x n-9u" + k
+	return "0i02-3rj203rn230rjx0m238ex10eu1-x n-9uleomartariq" + k
 }
 
 func newValue(v string) string {
-	return "ololololooooooookkeeeke_9njijuinugyih" + v
+	return "ololololooooooookkeeeke_9njijuinugyihsososo" + v
 }
 
 type benchCase struct {
@@ -93,6 +90,7 @@ func runParallelBenchmark(b *testing.B, benchFunc func(pb *testing.PB)) {
 	b.ResetTimer()
 	b.ReportAllocs()
 	start := time.Now()
+	b.SetParallelism(200)
 	b.RunParallel(benchFunc)
 	opsPerSec := float64(b.N) / time.Since(start).Seconds()
 	b.ReportMetric(opsPerSec, "ops/s")
